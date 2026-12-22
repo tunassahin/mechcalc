@@ -8,7 +8,7 @@ Four calculations I actually reach for, with the formulas unit-tested against my
 
 | Tab | What it gives you |
 |---|---|
-| **Bolt** | Tightening torque, preload and stress area for ISO metric coarse bolts, property classes 4.6 – 12.9, reusable or permanent joints |
+| **Bolt** | Tightening torque, preload, proof strength and stress area for ISO metric coarse bolts, property classes 4.6 – 12.9, reusable or permanent joints |
 | **Shaft** | Minimum solid-shaft diameter from power, speed and bending moment (von Mises, static) and the next standard size up |
 | **Beam** | Deflection, bending stress and second moment for 4 load cases and 5 materials — steel to 3D-printed PLA |
 | **Heat sink** | Optimum plate-fin gap for a given fan pressure (Bejan & Sciubba), plus the CFD-informed value from my [heat-sink-cfd](https://github.com/tunassahin/heat-sink-cfd) study |
@@ -17,11 +17,11 @@ Four calculations I actually reach for, with the formulas unit-tested against my
 
 - **Progressive Web App:** one HTML page, a pure-function calculation module (`calc.js`), a web manifest and a service worker that caches everything for offline use. No framework, no build step, no tracking.
 - **Native feel on iOS:** standalone display, safe-area insets for the notch and home indicator, a bottom tab bar, numeric keypads on every input, automatic dark mode.
-- **Tested maths:** `calc.js` has no DOM code, so it runs under Node's built-in test runner in CI. Reference values (e.g. M10 8.8 → 52.2 N·m, Ø 22.23 mm shaft, 1.30 mm fin gap) are cross-checked against the Python implementations.
+- **Tested maths:** `calc.js` has no DOM code, so it runs under Node's built-in test runner in CI. Reference values (e.g. M10 8.8 → 50.5 N·m, Ø 22.23 mm shaft, 1.30 mm fin gap) are cross-checked against the Python implementations.
 - **Icons** are drawn by a small Pillow script and rendered by GitHub Actions.
 
 ```bash
-node --test tests/calc.test.js      # 8 tests
+node --test tests/calc.test.js      # 9 tests
 python3 -m http.server              # then open http://localhost:8000
 ```
 
@@ -29,7 +29,6 @@ python3 -m http.server              # then open http://localhost:8000
 
 - Bearing life (L10) and spur-gear Lewis stress tabs
 - Unit toggle (SI / imperial)
-- Native SwiftUI version sharing the same test vectors
 
 ## Disclaimer
 

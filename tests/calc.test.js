@@ -13,8 +13,8 @@ test("M10 coarse stress area matches ISO (58.0 mm2)", () => {
 
 test("M10 8.8 reusable preload and torque", () => {
   const r = c.boltTorque({ d: 10, propertyClass: "8.8" });
-  close(r.Fi, 26095.26, 1e-4);          // N, same as Python mdcalc
-  close(r.T, 52.19, 1e-3);              // N·m
+  close(r.Fi, 25225.42, 1e-4);          // N, same as Python mdcalc
+  close(r.T, 50.45, 1e-3);              // N·m
 });
 
 test("permanent joint uses 90 % of proof load", () => {
@@ -53,4 +53,11 @@ test("bad inputs throw", () => {
   assert.throws(() => c.boltTorque({ d: 11 }));
   assert.throws(() => c.boltTorque({ d: 10, propertyClass: "7.7" }));
   assert.throws(() => c.beam({ kind: "nope", L: 1, E: 1, b: 1, h: 1 }));
+});
+
+test("class 8.8 is 580 MPa up to M16 and 600 MPa above (ISO 898-1)", () => {
+  assert.equal(c.proofStrength("8.8", 16), 580);
+  assert.equal(c.proofStrength("8.8", 20), 600);
+  assert.equal(c.boltTorque({ d: 10 }).Sp, 580);
+  assert.throws(() => c.boltTorque({ d: 20, propertyClass: "9.8" }), /M16/);
 });

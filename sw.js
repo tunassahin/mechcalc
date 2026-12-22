@@ -1,10 +1,10 @@
 // Offline support: cache the app shell, serve it cache-first, refresh in the background.
-const CACHE = "mechcalc-v1";
+const CACHE = "mechcalc-v2";
 const FILES = ["./", "index.html", "calc.js", "manifest.webmanifest",
                "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {

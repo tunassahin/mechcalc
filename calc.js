@@ -3,8 +3,18 @@
 // Ported from the tested Python library github.com/tunassahin/machine-design-calcs
 // and the Bejan & Sciubba (1992) fin-spacing scaling used in heat-sink-cfd.
 
+// ISO 898-1 proof strength [MPa]. Class 8.8 has two values: 600 is for d > 16 mm,
+// smaller bolts are only good for 580. proofStrength() picks the right one.
 export const PROOF_STRENGTH = { "4.6": 225, "5.8": 380, "8.8": 600, "9.8": 650, "10.9": 830, "12.9": 970 };
 export const COARSE_PITCH = { 3: 0.5, 4: 0.7, 5: 0.8, 6: 1.0, 8: 1.25, 10: 1.5, 12: 1.75, 14: 2.0, 16: 2.0, 20: 2.5, 24: 3.0, 30: 3.5, 36: 4.0 };
+
+/** Proof strength Sp [MPa] of a property class at nominal diameter d [mm], ISO 898-1. */
+export function proofStrength(propertyClass, d) {
+  const Sp = PROOF_STRENGTH[propertyClass];
+  if (!Sp) throw new Error("unknown property class");
+  if (propertyClass === "9.8" && d > 16) throw new Error("Class 9.8 is only defined up to M16.");
+  return propertyClass === "8.8" && d <= 16 ? 580 : Sp;
+}
 
 /** ISO tensile stress area At = pi/4 (d - 0.9382 p)^2 [mm^2]. */
 export function tensileStressArea(d, pitch = COARSE_PITCH[d]) {
@@ -12,13 +22,12 @@ export function tensileStressArea(d, pitch = COARSE_PITCH[d]) {
   return (Math.PI / 4) * (d - 0.9382 * pitch) ** 2;
 }
 
-/** Preload and tightening torque for a metric bolt. Returns { At, Fi [N], T [N·m] }. */
+/** Preload and tightening torque for a metric bolt. Returns { At, Sp [MPa], Fi [N], T [N·m] }. */
 export function boltTorque({ d, pitch, propertyClass = "8.8", nutFactor = 0.2, reusable = true }) {
   const At = tensileStressArea(d, pitch ?? COARSE_PITCH[d]);
-  const Sp = PROOF_STRENGTH[propertyClass];
-  if (!Sp) throw new Error("unknown property class");
+  const Sp = proofStrength(propertyClass, d);
   const Fi = (reusable ? 0.75 : 0.9) * At * Sp;
-  return { At, Fi, T: (nutFactor * Fi * d) / 1000 };
+  return { At, Sp, Fi, T: (nutFactor * Fi * d) / 1000 };
 }
 
 /** Shaft torque [N·m] from power [kW] and speed [rpm]. */

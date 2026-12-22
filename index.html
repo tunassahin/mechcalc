@@ -78,6 +78,7 @@
     <div class="out">
       <div class="row big"><span>Tightening torque</span><b id="b-T">–</b></div>
       <div class="row"><span>Preload F<sub>i</sub></span><b id="b-Fi">–</b></div>
+      <div class="row"><span>Proof strength S<sub>p</sub></span><b id="b-Sp">–</b></div>
       <div class="row"><span>Stress area A<sub>t</sub></span><b id="b-At">–</b></div>
     </div>
     <p class="note">T = K · F<sub>i</sub> · d. Short-form torque equation; real friction varies, so verify critical joints by test.</p>
@@ -178,25 +179,28 @@
 
   // selects
   Object.keys(c.COARSE_PITCH).forEach((d) => $("b-d").add(new Option("M" + (d) + " × " + (c.COARSE_PITCH[d]), d, d === "10", d === "10")));
-  Object.keys(c.PROOF_STRENGTH).forEach((k) => $("b-cls").add(new Option((k) + "  (Sp " + (c.PROOF_STRENGTH[k]) + " MPa)", k, k === "8.8", k === "8.8")));
+  Object.keys(c.PROOF_STRENGTH).forEach((k) => $("b-cls").add(new Option(k, k, k === "8.8", k === "8.8")));
 
   const STD_SHAFTS = [6, 8, 10, 12, 14, 15, 16, 17, 18, 19, 20, 22, 24, 25, 28, 30, 32, 35, 38, 40, 42, 45, 48, 50, 55, 60, 65, 70, 75, 80, 90, 100];
 
-  function update() {
-    warn();
-    try {
+  // each tab on its own, so that a problem in one doesn't freeze the others
+  const PANELS = {
+    bolt() {
       const r = c.boltTorque({ d: +$("b-d").value, propertyClass: $("b-cls").value, nutFactor: num("b-k"), reusable: $("b-joint").value === "1" });
       $("b-T").textContent = (fmt(r.T)) + " N·m";
       $("b-Fi").textContent = (fmt(r.Fi / 1000, 2)) + " kN";
+      $("b-Sp").textContent = r.Sp + " MPa";
       $("b-At").textContent = (fmt(r.At, 1)) + " mm²";
-
+    },
+    shaft() {
       const T = c.torqueFromPower(num("s-P"), num("s-n"));
       const d = c.shaftMinDiameter({ M: num("s-M"), T, Sy: num("s-Sy"), n: num("s-sf") });
       $("s-d").textContent = (fmt(d, 2)) + " mm";
       $("s-T").textContent = (fmt(T, 1)) + " N·m";
       const std = STD_SHAFTS.find((s) => s >= d);
-      $("s-std").textContent = std ? "Ø " + (std) + " mm" : "> 100 mm";
-
+      $("s-std").textContent = !Number.isFinite(d) ? "–" : std ? "Ø " + (std) + " mm" : "> 100 mm";
+    },
+    beam() {
       const kind = $("m-kind").value, udl = kind.endsWith("udl");
       $("m-load-label").textContent = udl ? "Load w" : "Load F";
       $("m-load-unit").textContent = udl ? "N/mm" : "N";
@@ -204,12 +208,22 @@
       $("m-d").textContent = (fmt(bm.delta, 3)) + " mm";
       $("m-s").textContent = (fmt(bm.sigma, 1)) + " MPa";
       $("m-I").textContent = (fmt(bm.I / 1e4, 2)) + " cm⁴";
-
+    },
+    sink() {
       const fs = c.finSpacing({ L: num("h-L"), dp: num("h-dp"), W: num("h-W") });
       $("h-S").textContent = (fmt(fs.S, 2)) + " mm";
       $("h-Sc").textContent = "≈ " + (fmt(fs.S * 1.12, 2)) + " mm";
       $("h-n").textContent = Number.isFinite(fs.fins) ? (fs.fins) : "–";
-    } catch (e) { warn(e.message); }
+    },
+  };
+  function update() {
+    warn();
+    for (const [id, run] of Object.entries(PANELS)) {
+      try { run(); } catch (e) {
+        document.querySelectorAll("#" + id + " .out b").forEach((b) => { b.textContent = "–"; });
+        if ($(id).classList.contains("active")) warn(e.message);
+      }
+    }
   }
   document.querySelectorAll("input, select").forEach((el) => el.addEventListener("input", update));
 
