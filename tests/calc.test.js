@@ -44,9 +44,23 @@ test("beam: cantilever, simply supported and UDL formulas", () => {
 });
 
 test("fin spacing matches the heat-sink-cfd estimate (1.296 mm at L = 50 mm, 20 Pa)", () => {
-  const r = c.finSpacing({ L: 50, dp: 20, W: 50 });
-  close(r.S, 1.296, 2e-3);
-  assert.equal(r.fins, 38);
+  close(c.finSpacing({ L: 50, dp: 20 }).S, 1.296, 2e-3);
+});
+
+test("the fin count leaves room for the fins themselves", () => {
+  const { S, fins } = c.finSpacing({ L: 50, dp: 20, W: 50, t: 1 });
+  assert.equal(fins, 22);                               // 22 fins + 21 gaps = 49.2 mm; one more would not fit
+  assert.ok(fins * 1 + (fins - 1) * S <= 50 && (fins + 1) * 1 + fins * S > 50);
+  assert.equal(c.finSpacing({ L: 50, dp: 20, W: 0.5, t: 1 }).fins, 0);
+});
+
+test("zero and negative inputs are refused with a message; an empty field is not an error", () => {
+  assert.throws(() => c.boltTorque({ d: 10, nutFactor: -0.2 }), /Nut factor K must be greater than zero/);
+  assert.throws(() => c.torqueFromPower(3, 0), /Speed/);
+  assert.throws(() => c.shaftMinDiameter({ M: 1, T: 1, Sy: -350 }), /Yield strength/);
+  assert.throws(() => c.beam({ kind: "simple-udl", w: 1, L: 500, E: 210000, b: 20, h: -40 }), /Height h/);
+  assert.throws(() => c.finSpacing({ L: 50, dp: 20, W: 50, t: 0 }), /Fin thickness/);
+  assert.ok(Number.isNaN(c.boltTorque({ d: 10, nutFactor: NaN }).T));
 });
 
 test("bad inputs throw", () => {

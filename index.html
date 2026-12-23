@@ -47,7 +47,7 @@
   .out .row span { opacity: .7; font-size: 14px; }
   .out .row b { font: 600 20px var(--mono); }
   .out .row.big b { font-size: 28px; color: var(--accent); }
-  .warn { color: var(--accent); font-size: 13.5px; margin: 8px 2px 0; min-height: 1em; }
+  .warn { color: var(--accent); font-size: 13.5px; margin: 8px 2px 0; min-height: 1.3em; }
   .note { color: var(--muted); font-size: 12.5px; line-height: 1.45; margin: 4px 4px 16px; }
   .note a { color: var(--accent); }
   nav { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr);
@@ -141,6 +141,7 @@
       <p class="hint">Plate fins · forced air · laminar</p>
       <label>Flow length L <small>mm</small><input id="h-L" type="number" step="any" value="50" inputmode="decimal"></label>
       <label>Fan pressure Δp <small>Pa</small><input id="h-dp" type="number" step="any" value="20" inputmode="decimal"></label>
+      <label>Fin thickness t <small>mm</small><input id="h-t" type="number" step="any" value="1" inputmode="decimal"></label>
       <label>Base width W <small>mm</small><input id="h-W" type="number" step="any" value="50" inputmode="decimal"></label>
     </div>
     <div class="out">
@@ -148,7 +149,7 @@
       <div class="row"><span>CFD-informed gap</span><b id="h-Sc">–</b></div>
       <div class="row"><span>Fins across W</span><b id="h-n">–</b></div>
     </div>
-    <p class="note">Estimate: S = 2.726 L Be<sup>−1/4</sup> (Bejan &amp; Sciubba, 1992). My <a href="https://github.com/tunassahin/heat-sink-cfd">developing-flow CFD study</a> found the true optimum about 12 % wider (shown as “CFD-informed”); the estimate costs under 3 % of the heat.</p>
+    <p class="note">Estimate: S = 2.726 L Be<sup>−1/4</sup> (Bejan &amp; Sciubba, 1992). My <a href="https://github.com/tunassahin/heat-sink-cfd">developing-flow CFD study</a> found the true optimum about 12 % wider (shown as “CFD-informed”); the estimate costs under 3 % of the heat. Fins across W: a fin at each edge, the estimated gap between them.</p>
   </section>
 
   <p class="warn" id="warn"></p>
@@ -167,7 +168,8 @@
   const $ = (id) => document.getElementById(id);
   const num = (id) => parseFloat($(id).value);
   const fmt = (v, d = 1) => (Number.isFinite(v) ? v.toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d }) : "–");
-  const warn = (msg = "") => { $("warn").textContent = msg; };
+  // the message sits between the inputs and the results, not below the fold
+  const warn = (msg = "") => { $("warn").textContent = msg; document.querySelector(".panel.active .out")?.before($("warn")); };
 
   // tabs
   document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => {
@@ -210,7 +212,7 @@
       $("m-I").textContent = (fmt(bm.I / 1e4, 2)) + " cm⁴";
     },
     sink() {
-      const fs = c.finSpacing({ L: num("h-L"), dp: num("h-dp"), W: num("h-W") });
+      const fs = c.finSpacing({ L: num("h-L"), dp: num("h-dp"), W: num("h-W"), t: num("h-t") });
       $("h-S").textContent = (fmt(fs.S, 2)) + " mm";
       $("h-Sc").textContent = "≈ " + (fmt(fs.S * 1.12, 2)) + " mm";
       $("h-n").textContent = Number.isFinite(fs.fins) ? (fs.fins) : "–";

@@ -22,8 +22,14 @@ export function tensileStressArea(d, pitch = COARSE_PITCH[d]) {
   return (Math.PI / 4) * (d - 0.9382 * pitch) ** 2;
 }
 
+/** Throws if a value is zero or negative. An empty field (NaN) passes: it gives no result, not a warning. */
+function positive(values) {
+  for (const [name, v] of Object.entries(values)) if (v <= 0) throw new Error(name + " must be greater than zero.");
+}
+
 /** Preload and tightening torque for a metric bolt. Returns { At, Sp [MPa], Fi [N], T [N·m] }. */
 export function boltTorque({ d, pitch, propertyClass = "8.8", nutFactor = 0.2, reusable = true }) {
+  positive({ "Nut factor K": nutFactor });
   const At = tensileStressArea(d, pitch ?? COARSE_PITCH[d]);
   const Sp = proofStrength(propertyClass, d);
   const Fi = (reusable ? 0.75 : 0.9) * At * Sp;
@@ -32,13 +38,15 @@ export function boltTorque({ d, pitch, propertyClass = "8.8", nutFactor = 0.2, r
 
 /** Shaft torque [N·m] from power [kW] and speed [rpm]. */
 export function torqueFromPower(powerKw, rpm) {
+  positive({ Speed: rpm });
+  if (powerKw < 0) throw new Error("Power cannot be negative.");   // zero is fine: bending only
   return (powerKw * 1000) / ((2 * Math.PI * rpm) / 60);
 }
 
 /** Minimum solid-shaft diameter [mm], distortion energy, static.
  *  M and T in N·m, yield strength in MPa. */
 export function shaftMinDiameter({ M, T, Sy, n = 2 }) {
-  if (!(Sy > 0 && n > 0)) throw new Error("yield strength and safety factor must be positive");
+  positive({ "Yield strength": Sy, "Safety factor": n });
   const Mm = M * 1000, Tm = T * 1000;
   return ((16 * n) / (Math.PI * Sy) * Math.sqrt(4 * Mm ** 2 + 3 * Tm ** 2)) ** (1 / 3);
 }
@@ -46,6 +54,7 @@ export function shaftMinDiameter({ M, T, Sy, n = 2 }) {
 /** Rectangular beam: deflection [mm] and max bending stress [MPa].
  *  F [N] (point load) or w [N/mm] (UDL), L [mm], E [MPa], b, h [mm]. */
 export function beam({ kind, F = 0, w = 0, L, E, b, h }) {
+  positive({ "Span L": L, "Width b": b, "Height h": h });
   const I = (b * h ** 3) / 12;
   const c = h / 2;
   let delta, M;
@@ -63,11 +72,14 @@ export function beam({ kind, F = 0, w = 0, L, E, b, h }) {
 export const AIR = { rho: 1.177, mu: 1.846e-5, k: 0.02624, cp: 1007 };
 
 /** Optimum plate-fin gap [mm] from Bejan & Sciubba (1992): S = 2.726 L Be^(-1/4).
- *  L [mm], dp [Pa]. Also returns the Bejan number and fins that fit in width W [mm]. */
-export function finSpacing({ L, dp, W = null, air = AIR }) {
+ *  L [mm], dp [Pa]. Also returns the Bejan number and, for a base of width W [mm] and fins of
+ *  thickness t [mm], how many fins fit with a fin at each edge: n t + (n - 1) S <= W. */
+export function finSpacing({ L, dp, W = null, t = 1, air = AIR }) {
+  positive({ "Flow length L": L, "Fan pressure": dp, "Fin thickness": t });
+  if (W !== null) positive({ "Base width W": W });
   const Lm = L / 1000;
   const alpha = air.k / (air.rho * air.cp);
   const Be = (dp * Lm ** 2) / (air.mu * alpha);
   const S = 2.726 * Lm * Be ** -0.25 * 1000;
-  return { S, Be, fins: W ? Math.floor(W / S) : null };
+  return { S, Be, fins: W === null ? null : W < t ? 0 : Math.floor((W + S) / (t + S)) };
 }

@@ -11,7 +11,7 @@ Four calculations I actually reach for, with the formulas unit-tested against my
 | **Bolt** | Tightening torque, preload, proof strength and stress area for ISO metric coarse bolts, property classes 4.6 – 12.9, reusable or permanent joints |
 | **Shaft** | Minimum solid-shaft diameter from power, speed and bending moment (von Mises, static) and the next standard size up |
 | **Beam** | Deflection, bending stress and second moment for 4 load cases and 5 materials — steel to 3D-printed PLA |
-| **Heat sink** | Optimum plate-fin gap for a given fan pressure (Bejan & Sciubba), plus the CFD-informed value from my [heat-sink-cfd](https://github.com/tunassahin/heat-sink-cfd) study |
+| **Heat sink** | Optimum plate-fin gap for a given fan pressure (Bejan & Sciubba) and how many fins fit, plus the CFD-informed value from my [heat-sink-cfd](https://github.com/tunassahin/heat-sink-cfd) study |
 
 ## How it is built
 
@@ -21,7 +21,7 @@ Four calculations I actually reach for, with the formulas unit-tested against my
 - **Icons** are drawn by a small Pillow script and rendered by GitHub Actions.
 
 ```bash
-node --test tests/calc.test.js      # 9 tests
+node --test tests/calc.test.js      # 11 tests
 python3 -m http.server              # then open http://localhost:8000
 ```
 
