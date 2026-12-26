@@ -149,7 +149,7 @@
       <div class="row"><span>CFD-informed gap</span><b id="h-Sc">–</b></div>
       <div class="row"><span>Fins across W</span><b id="h-n">–</b></div>
     </div>
-    <p class="note">Estimate: S = 2.726 L Be<sup>−1/4</sup> (Bejan &amp; Sciubba, 1992). My <a href="https://github.com/tunassahin/heat-sink-cfd">developing-flow CFD study</a> found the true optimum about 12 % wider (shown as “CFD-informed”); the estimate costs under 3 % of the heat. Fins across W: a fin at each edge, the estimated gap between them.</p>
+    <p class="note">Estimate: S = 2.726 L Be<sup>−1/4</sup> (Bejan &amp; Sciubba, 1992). My <a href="https://github.com/tunassahin/heat-sink-cfd">developing-flow CFD study</a> found the true optimum 11 % wider (shown as “CFD-informed”); the estimate costs under 3 % of the heat. Fins across W: a fin at each edge, the estimated gap between them.</p>
   </section>
 
   <p class="warn" id="warn"></p>
@@ -214,7 +214,7 @@
     sink() {
       const fs = c.finSpacing({ L: num("h-L"), dp: num("h-dp"), W: num("h-W"), t: num("h-t") });
       $("h-S").textContent = (fmt(fs.S, 2)) + " mm";
-      $("h-Sc").textContent = "≈ " + (fmt(fs.S * 1.12, 2)) + " mm";
+      $("h-Sc").textContent = "≈ " + (fmt(fs.S * 1.11, 2)) + " mm";
       $("h-n").textContent = Number.isFinite(fs.fins) ? (fs.fins) : "–";
     },
   };
